@@ -4,14 +4,16 @@
 // entry.png. The program copies it to /output/entry.png, so both
 // grader runs write the same bytes. Outside the grader's container,
 // MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+//   MAKEFUN_OUTPUT_DIR=out node main.ts
+// (the program creates the output directory itself, so no mkdir first)
 
-import { copyFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync } from 'node:fs';
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 const src = new URL('./entry.png', import.meta.url);
+mkdirSync(outDir, { recursive: true });
 copyFileSync(src, join(outDir, 'entry.png'));
 
 // The gate's limits, checked here so a local run names any breach
