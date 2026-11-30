@@ -1,7 +1,8 @@
-// news-image-20261129, revision r4 ("Crimson Meridian").
+// news-image-20261129, revision r5 ("Pictured Meridian").
 // The entry is the picture beside this file: a colour-coded front page of
-// Sunday 29 November 2026 with 46 stories across 27 regions, drawn in
-// code by gen.py during the build and held here as entry.png. This program
+// Sunday 29 November 2026 with 46 stories across 27 regions, 11 of them
+// pictured with flat vector scenes drawn in code by gen.py during the
+// build and held here as entry.png. This program
 // checks the picture is a well-formed PNG inside the gate's limits, then
 // copies it byte-for-byte to the output directory the grader provides, so
 // every run writes the same bytes. Run locally with:
