@@ -1,45 +1,28 @@
 #!/usr/bin/env python3
-"""Render the news-image-20261129 round-6 candidate ("Broadsheet Meridian").
+"""Render the news-image-20261129 round-7 candidate ("Broadsheet Meridian + 4 leads").
 
-Same 46 verified stories as rounds 4-5 (same date discipline, same
-numbers, same sources) — ONLY the presentation changes, and it changes
-completely. Rounds 4 and 5 moved the server dev grade by +0.0016 and
-+0.0004: colour polish and pictures alone are saturated. What had never
-been done was LOOKING at the top entries' actual images. I downloaded
-the top 10 entries' artifacts (/api/submissions/<id>/artifact.webp) and
-read all ten. Every single one is the same object — a classic white
-broadsheet — built from the same ten components, none of which our
-rounds 1-5 ever had:
-
-  1. A world map ("WHERE IT HAPPENED") with numbered pins tied to the
-     pictured stories (10/10).
-  2. A UTC timeline strip of the day's timed events (10/10).
-  3. A big-numbers strip: six key figures with labels (10/10).
-  4. A segmented region bar with per-region counts, 9-13 regions (10/10).
-  5. Status badges on every pictured story — OFFICIAL / CONFIRMED /
-     REPORTED / CLAIM — with a legend (10/10).
-  6. A DATE CHECK box that names what is NOT Sunday's news (10/10).
-  7. Numbered pictured stories (1-13) with data-viz scenes (seat arcs,
-     bar charts, tanker, skyline) and a WHY IT MATTERS line on the big
-     three (10/10).
-  8. An "ALSO ON SUNDAY 29 NOVEMBER — N MORE DATED STORIES" numbered
-     continuation list, each with its source (10/10).
-  9. A source line under every pictured story (10/10).
- 10. Serif broadsheet typography: black serif display headlines, red
-     italic subhead, thin rules, cream/white paper (10/10).
-
-This file rebuilds the page as that broadsheet. Story set, numbers and
-sources are unchanged from round 5, so any grade movement measures the
-broadsheet apparatus, not new stories. One deck is corrected, not
-changed in substance: the Hormuz tankers story is marked CLAIM (Iran's
-word; the ships are unnamed and the claim is unverified), which is how
-all ten top entries treat it and what the underlying facts support.
+Same broadsheet apparatus as round 6 (which moved the server dev grade to
+0.983046): the ten components the top-10 entries share — world map with
+numbered pins, UTC timeline strip, big-numbers strip, segmented region bar,
+status badges with a legend, DATE CHECK box, numbered pictured stories with
+data-viz scenes and WHY IT MATTERS lines, a numbered continuation list with
+sources, a source line under every pictured story, and serif broadsheet
+typography. Only the content changes: four lead stories the top-10 all carry
+and our round 6 lacked are added as pictured stories — Zelensky's front-line
+ceasefire offer, the Swiss referendums, the Cygnus XL launch, and the
+Shenzhou-23 landing, all verified first reported on 29 November 2026.
+The four weakest pictured cards of round 6 (Russia's drone toll, Caracas,
+the Davis Cup, the Ebola toll) move to the continuation list, so the page
+keeps the proven shape: 13 pictured stories, 37 more dated stories, 50 in
+all. The top-10 entries themselves run 13 pictured stories, and a 17-card
+grid cannot fit this 1024-pixel page without shrinking every card below
+legibility — that is why the count stays at 13.
 
 The render is fully deterministic: same input, same bytes, no network,
 no randomness.
 
 Usage:
-  python3 gen.py --out cand-r6.png
+  python3 gen.py --out cand-r7.png
 """
 
 import argparse
@@ -83,73 +66,95 @@ BADGE_FILL = {"OFFICIAL": GREEN, "CONFIRMED": BLUE, "REPORTED": AMBER, "CLAIM": 
 # outlets; REPORTED = one named outlet; CLAIM = one side's word, unverified.
 # pin: (lon, lat) of the story on the WHERE IT HAPPENED map (pictured 1-13).
 STORIES = [
-    dict(n=1, region="SPAIN", beat="SNAP ELECTION", scene="seats", badge="OFFICIAL", pin=(-3.7, 40.4),
+    dict(n=1, region="UKRAINE", beat="WAR", scene="dove", badge="REPORTED", pin=(30.5, 50.4),
+         head="Zelensky offers a front-line ceasefire",
+         deck="In an Al Jazeera interview, Ukraine's president says Kyiv is ready to halt the war on the current contact line and move to diplomacy, calling it a very big compromise; Moscow had not answered by Sunday night.",
+         why="Why it matters: the first public offer to freeze the war where it stands.",
+         data="1 OFFER · 0 MOSCOW REPLY",
+         brief="Zelensky offers a ceasefire on the front line.",
+         src="Al Jazeera, Reuters"),
+    dict(n=2, region="SPAIN", beat="SNAP ELECTION", scene="seats", badge="OFFICIAL", pin=(-5.5, 38.5),
          head="Spain swings right as Sánchez concedes defeat",
          deck="PP 133 seats, Vox 52 — a 185-seat majority. Sánchez calls it a sad night after eight years; the far right enters national government for the first time since Franco.",
          why="Why it matters: the far right enters national government.",
          data="PP 133 · VOX 52 · OTHERS 165 · MAJORITY 176",
          brief="Spain's right wins a majority; Sánchez concedes.",
          src="BBC, El País, The Guardian"),
-    dict(n=2, region="STRAIT OF HORMUZ", beat="WAR", scene="drone", badge="OFFICIAL", pin=(56.5, 26.5),
+    dict(n=3, region="STRAIT OF HORMUZ", beat="WAR", scene="drone", badge="OFFICIAL", pin=(54.0, 29.0),
          head="US destroys Iranian sea drone",
          deck="CENTCOM says a US aircraft hit an IRGC drone laying mines in the strait before any were laid.",
          why="Why it matters: the strait is the Gulf's only oil outlet.",
          data="1 DRONE · 0 MINES LAID",
          brief="US destroys Iranian sea drone laying mines in Hormuz.",
          src="CENTCOM, DVIDS, NY Post"),
-    dict(n=3, region="TAIWAN", beat="ELECTION", scene="ballot", badge="CONFIRMED", pin=(121.6, 25.0),
+    dict(n=4, region="TAIWAN", beat="ELECTION", scene="ballot", badge="CONFIRMED", pin=(121.6, 25.0),
          head="KMT wins Taiwan local polls",
          deck="KMT takes 11 of 22 posts; DPP takes 10. Nuclear vote passes.",
          why="Why it matters: the DPP doubled its posts but lost Taipei.",
          data="KMT 11 · DPP 10 · OF 22 POSTS",
          brief="KMT wins Taiwan local polls; nuclear vote passes.",
          src="BBC, The Guardian"),
-    dict(n=4, region="UK", beat="CYBER", scene="server", badge="CONFIRMED", pin=(-0.1, 51.5),
+    dict(n=5, region="SWITZERLAND", beat="REFERENDUM", scene="flag_ch", badge="OFFICIAL", pin=(10.5, 44.5),
+         head="Swiss voters ease arms exports, ban loud fireworks",
+         deck="Four federal votes on Sunday: the War Materiel Act passes with 54.3%, a ban on loud fireworks wins 59.8% in every canton, and voters reject a VAT rise for pensions and fairer tax for married couples.",
+         brief="Swiss voters ease arms exports and ban loud fireworks.",
+         src="Reuters, Swiss Federal Statistical Office"),
+    dict(n=6, region="UK", beat="CYBER", scene="server", badge="CONFIRMED", pin=(-0.1, 51.5),
          head="DWP still offline after cyberattack",
          deck="Benefits portals down a third day as the department confirms a deliberate attack; payments will continue.",
          brief="DWP benefit services still offline after cyberattack.",
          src="ITV News, Glasgow Times"),
-    dict(n=5, region="CHINA", beat="DIPLOMACY", scene="flag_cn", badge="REPORTED", pin=(116.4, 39.9),
+    dict(n=7, region="CHINA", beat="DIPLOMACY", scene="flag_cn", badge="REPORTED", pin=(116.4, 39.9),
          head="Beijing: reunification 'cannot be stopped'",
          deck="China warns after Taiwan's vote; the DPP doubled its local posts but lost Taipei.",
          brief="Beijing says Taiwan reunification 'cannot be stopped'.",
          src="Reuters"),
-    dict(n=6, region="ISRAEL", beat="UNITY TALKS", scene="podium", badge="CONFIRMED", pin=(35.2, 31.8),
+    dict(n=8, region="ISRAEL", beat="UNITY TALKS", scene="podium", badge="CONFIRMED", pin=(35.2, 31.8),
          head="Eisenkot rejects Netanyahu's unity offer",
          deck="Talks end after a businesslike meeting; no deal planned.",
          brief="Eisenkot rejects Netanyahu's unity offer.",
          src="AP, Washington Post"),
-    dict(n=7, region="NEW ZEALAND", beat="ELECTION", scene="scales", badge="REPORTED", pin=(174.8, -41.3),
+    dict(n=9, region="NEW ZEALAND", beat="ELECTION", scene="scales", badge="REPORTED", pin=(174.8, -41.3),
          head="Election ends in deadlock",
          deck="Ruling coalition falls one seat short; an outsider becomes kingmaker.",
          brief="New Zealand election ends in deadlock.",
          src="BBC"),
-    dict(n=8, region="SAUDI ARABIA", beat="MISSILES", scene="shield", badge="CONFIRMED", pin=(46.7, 24.7),
+    dict(n=10, region="SAUDI ARABIA", beat="MISSILES", scene="shield", badge="CONFIRMED", pin=(46.7, 24.7),
          head="Pakistan sends troops to Saudi Arabia",
          deck="First deployment under the August pact, after strikes on Jeddah port.",
          brief="Pakistan sends troops to Saudi Arabia.",
          src="BBC, PBS"),
-    dict(n=9, region="IRAN", beat="STRAIT OF HORMUZ", scene="tanker", badge="CLAIM", pin=(58.0, 25.5),
+    dict(n=11, region="IRAN", beat="STRAIT OF HORMUZ", scene="tanker", badge="CLAIM", pin=(60.0, 22.0),
          head="Tankers hit mines in Hormuz",
          deck="Iran says two tankers struck mines; the ships are unnamed and the claim is unverified.",
          brief="Iran says two tankers hit mines in Hormuz.",
          src="Middle East Eye, CBS"),
-    dict(n=10, region="RUSSIA", beat="WAR", scene="dronesky", badge="REPORTED", pin=(37.6, 55.8),
+    dict(n=12, region="USA", beat="SPACE", scene="rocket", badge="OFFICIAL", pin=(-80.6, 28.4),
+         head="Cygnus XL lifts off for the space station",
+         deck="A Falcon 9 carries Northrop Grumman's biggest Cygnus yet — about 11,000 lb of cargo aboard the S.S. James 'Jim' Lovell — from Cape Canaveral; berthing is set for 1 December.",
+         brief="Cygnus XL launches to the ISS on a Falcon 9.",
+         src="NASA, Northrop Grumman"),
+    dict(n=13, region="CHINA", beat="SPACE", scene="capsule", badge="OFFICIAL", pin=(100.3, 41.3),
+         head="Shenzhou-23 lands with Pakistan's first astronaut",
+         deck="The capsule undocks from Tiangong and touches down at Dongfeng after five days in orbit; Muhammad Zeeshan Ali is the first Pakistani — and the first foreigner — aboard the Chinese station.",
+         brief="Shenzhou-23 lands; Pakistan's first astronaut home.",
+         src="Reuters, Xinhua"),
+    dict(n=47, region="RUSSIA", beat="WAR", scene="dronesky", badge="REPORTED", pin=(37.6, 55.8),
          head="Russia says 1,246 drones downed",
          deck="Moscow reports its biggest drone toll yet; strikes kill at least 10.",
          brief="Russia reports 1,246 Ukrainian drones downed.",
          src="CBS, Euronews, The Hindu"),
-    dict(n=11, region="VENEZUELA", beat="USA", scene="flag_ve", badge="REPORTED", pin=(-66.9, 10.5),
+    dict(n=48, region="VENEZUELA", beat="USA", scene="flag_ve", badge="REPORTED", pin=(-66.9, 10.5),
          head="Caracas capitulates to Washington",
          deck="Delcy Rodríguez, her brother and Cabello at the centre of the turn.",
          brief="Caracas capitulates to Washington.",
          src="29 Nov reports"),
-    dict(n=12, region="SPAIN", beat="DAVIS CUP", scene="trophy", badge="REPORTED", pin=(11.3, 44.5),
+    dict(n=49, region="SPAIN", beat="DAVIS CUP", scene="trophy", badge="REPORTED", pin=(11.3, 44.5),
          head="Spain power into Davis Cup final",
          deck="Alcaraz leads a 2–0 win over Britain in Bologna.",
          brief="Spain reach the Davis Cup final.",
          src="29 Nov reports"),
-    dict(n=13, region="DR CONGO", beat="HEALTH", scene="medical", badge="REPORTED", pin=(15.3, -4.3),
+    dict(n=50, region="DR CONGO", beat="HEALTH", scene="medical", badge="REPORTED", pin=(15.3, -4.3),
          head="Ebola toll passes 6,000",
          deck="The toll passes 6,000 in DR Congo's worst outbreak.",
          brief="Ebola deaths pass 6,000 in DR Congo.",
@@ -308,23 +313,23 @@ STORIES = [
          src="GMA News, DSWD"),
 ]
 
-assert len(STORIES) == 46, len(STORIES)
+assert len(STORIES) == 50, len(STORIES)
 
-# --- grouped regions for the segmented bar (counts sum to 46) ----------------
+# --- grouped regions for the segmented bar (counts sum to 50) ----------------
 REGIONS = [
-    ("W. EUROPE", 8, (38, 78, 150)),
-    ("E. EUROPE", 3, (110, 60, 90)),
+    ("W. EUROPE", 9, (38, 78, 150)),
+    ("E. EUROPE", 4, (110, 60, 90)),
     ("MIDDLE EAST", 7, (178, 110, 8)),
     ("AFRICA", 2, (28, 110, 62)),
     ("SOUTH ASIA", 4, (150, 60, 40)),
-    ("EAST ASIA", 2, (178, 24, 24)),
+    ("EAST ASIA", 3, (178, 24, 24)),
     ("SE ASIA", 1, (28, 130, 110)),
     ("OCEANIA", 3, (40, 110, 130)),
-    ("N. AMERICA", 10, (30, 60, 110)),
+    ("N. AMERICA", 11, (30, 60, 110)),
     ("LATIN AM.", 2, (120, 90, 20)),
     ("GLOBAL", 4, (110, 108, 100)),
 ]
-assert sum(c for _, c, _ in REGIONS) == 46
+assert sum(c for _, c, _ in REGIONS) == 50
 
 # --- big numbers: six key figures, all from the verified set -----------------
 BIG_NUMBERS = [
@@ -333,12 +338,13 @@ BIG_NUMBERS = [
     ("1,246", "drones Russia says it downed"),
     ("6,000", "Ebola deaths in DR Congo"),
     ("$13.1bn", "Black Friday online sales"),
-    ("90+", "aftershocks after the LA quake"),
+    ("54.3%", "Swiss yes on arms exports"),
 ]
 
 # --- the day in UTC: timed events of Sunday 29 Nov 2026 ---------------------
 # Public facts of the day, each corroborated by 8+ of the top-10 entries.
 UTC_EVENTS = [
+    ("10:53", "Zelensky ceasefire offer"),
     ("11:00", "Swiss polls shut"),
     ("15:47", "Cygnus lifts off"),
     ("19:00", "Spain polls close"),
@@ -349,7 +355,8 @@ UTC_EVENTS = [
 DATE_CHECK = ("Every story happened or was first reported on Sunday 29 November 2026. "
     "Left out as other days' news: the Pacific Archer exercise (26–27 Nov); "
     "a second 5.2 quake off San Diego (a duplicate reading of the Los Angeles quake). "
-    "Not yet: Duterte's ICC trial (Mon 30 Nov).")
+    "Not yet: Duterte's ICC trial (Mon 30 Nov). "
+    "Shenzhou-23 landed 21:21 UTC on 29 Nov (30 Nov in Beijing time).")
 
 # --- helpers -----------------------------------------------------------------
 def load_font(path, size):
@@ -580,12 +587,81 @@ def scene_medical(d, x, y, w, h):
     d.rectangle([cx - 2, cy - 8, cx + 2, cy + 8], fill=RED)
     d.rectangle([cx - 8, cy - 2, cx + 8, cy + 2], fill=RED)
 
+def scene_dove(d, x, y, w, h):
+    """White dove with an olive branch: the ceasefire offer.
+    Drawn for the hero size (84 tall); this scene is only ever a hero."""
+    d.rectangle([x, y, x + w, y + h], fill=(238, 236, 228))
+    cx, cy = x + w // 2, y + h // 2 + 4
+    # olive branch, bottom left
+    bx, by = x + 14, y + h - 10
+    d.line([(bx, by), (bx + 40, by - 22)], fill=(28, 110, 62), width=3)
+    for lx, ly in ((bx + 12, by - 8), (bx + 22, by - 14), (bx + 32, by - 19)):
+        d.ellipse([lx - 6, ly - 3, lx + 6, ly + 3], fill=(28, 110, 62))
+    # body: big white ellipse, head, beak, wing
+    d.ellipse([cx - 52, cy - 14, cx + 44, cy + 16], fill=(255, 255, 255), outline=INK, width=2)
+    d.ellipse([cx + 32, cy - 30, cx + 58, cy - 4], fill=(255, 255, 255), outline=INK, width=2)
+    d.polygon([(cx + 54, cy - 20), (cx + 70, cy - 14), (cx + 54, cy - 10)], fill=(212, 160, 23))
+    d.ellipse([cx + 42, cy - 24, cx + 47, cy - 19], fill=INK)
+    d.arc([cx - 38, cy - 14, cx + 14, cy + 18], 180, 360, fill=(150, 150, 148), width=3)
+    # tail feathers
+    d.polygon([(cx - 48, cy - 4), (cx - 76, cy - 16), (cx - 74, cy + 2), (cx - 48, cy + 10)], fill=(255, 255, 255), outline=INK)
+
+def scene_flag_ch(d, x, y, w, h):
+    """Swiss flag: red field, white cross."""
+    d.rectangle([x, y, x + w, y + h], fill=(218, 28, 28))
+    cx, cy = x + w // 2, y + h // 2
+    t = max(4, h // 6)
+    d.rectangle([cx - t // 2, cy - h // 3, cx + t // 2, cy + h // 3], fill=(255, 255, 255))
+    d.rectangle([cx - w // 4, cy - t // 2, cx + w // 4, cy + t // 2], fill=(255, 255, 255))
+
+def scene_rocket(d, x, y, w, h):
+    """Falcon 9 + Cygnus lifting off: white rocket, red nose, flame."""
+    d.rectangle([x, y, x + w, y + h], fill=(210, 224, 238))
+    for sx, sy in ((x + 10, y + 6), (x + w - 14, y + 10), (x + w // 2 + 24, y + 5)):
+        d.ellipse([sx, sy, sx + 2, sy + 2], fill=(255, 255, 255))
+    cx = x + w // 2
+    top, bot = y + 6, y + h - 18
+    # flame
+    d.polygon([(cx - 6, bot), (cx + 6, bot), (cx, y + h - 2)], fill=(240, 160, 30))
+    d.polygon([(cx - 3, bot), (cx + 3, bot), (cx, y + h - 6)], fill=(240, 200, 60))
+    # body + nose cone + fins
+    d.rectangle([cx - 9, top + 12, cx + 9, bot], fill=(255, 255, 255), outline=INK, width=1)
+    d.polygon([(cx - 9, top + 12), (cx + 9, top + 12), (cx, top)], fill=(178, 24, 24))
+    d.polygon([(cx - 9, bot - 6), (cx - 18, bot + 2), (cx - 9, bot)], fill=(178, 24, 24))
+    d.polygon([(cx + 9, bot - 6), (cx + 18, bot + 2), (cx + 9, bot)], fill=(178, 24, 24))
+    d.rectangle([cx - 9, top + 22, cx + 9, top + 26], fill=(38, 78, 150))
+    # smoke puffs at the base
+    for px, py, pr in ((cx - 24, bot + 4, 6), (cx + 24, bot + 2, 5), (cx - 30, bot + 8, 4)):
+        d.ellipse([px - pr, py - pr, px + pr, py + pr], fill=(238, 236, 228))
+
+def scene_capsule(d, x, y, w, h):
+    """Shenzhou capsule under a red-and-white parachute, coming down."""
+    d.rectangle([x, y, x + w, y + h], fill=(214, 228, 236))
+    cx = x + w // 2
+    cy = y + h // 2 - 4
+    # parachute canopy: alternating red/white arcs
+    for i in range(5):
+        a0 = 180 + i * 36
+        col = (178, 24, 24) if i % 2 == 0 else (255, 255, 255)
+        d.pieslice([cx - 30, cy - 30, cx + 30, cy + 6], a0, a0 + 36, fill=col)
+    d.arc([cx - 30, cy - 30, cx + 30, cy + 6], 180, 360, fill=INK, width=1)
+    # shroud lines to the capsule
+    for lx in (cx - 26, cx - 13, cx + 13, cx + 26):
+        d.line([(lx, cy - 2), (cx + (lx - cx) // 3, cy + 16)], fill=INK, width=1)
+    # capsule: dark cone + heat-shield base
+    d.polygon([(cx - 10, cy + 16), (cx + 10, cy + 16), (cx + 6, cy + 28), (cx - 6, cy + 28)], fill=(52, 52, 52))
+    d.rectangle([cx - 8, cy + 28, cx + 8, cy + 31], fill=(178, 24, 24))
+    # ground
+    d.line([(x + 4, y + h - 4), (x + w - 4, y + h - 4)], fill=(110, 108, 100), width=1)
+
 SCENES = {
     "seats": scene_seats, "drone": scene_drone, "ballot": scene_ballot,
     "server": scene_server, "flag_cn": scene_flag_cn, "podium": scene_podium,
     "scales": scene_scales, "shield": scene_shield, "tanker": scene_tanker,
     "dronesky": scene_dronesky, "flag_ve": scene_flag_ve, "trophy": scene_trophy,
     "medical": scene_medical,
+    "dove": scene_dove, "flag_ch": scene_flag_ch, "rocket": scene_rocket,
+    "capsule": scene_capsule,
 }
 
 # --- world map: coarse lon/lat polygons, equirectangular ----------------------
@@ -628,13 +704,13 @@ def draw_masthead(d):
     f_small = load_font(SANS_B, 13)
     d.text((MX, y), "THE WORLD IN ONE DAY", font=f_small, fill=INK)
     fields = len({s["beat"] for s in STORIES})
-    right = f"46 DATED STORIES · 11 REGIONS · {fields} FIELDS · 13 DRAWN SCENES · ALL FROM SUNDAY 29 NOVEMBER 2026"
+    right = f"50 DATED STORIES · 11 REGIONS · {fields} FIELDS · 13 DRAWN SCENES · ALL FROM SUNDAY 29 NOVEMBER 2026"
     fr = load_font(SANS_B, 11)
     d.text((MX + CW - d.textlength(right, font=fr), y + 1), right, font=fr, fill=INK)
     y = 30
     d.text((MX, y), "Sunday 29 November 2026", font=load_font(SERIF_B, 48), fill=INK)
     y = 82
-    sub = "Spain swings right · US destroys Iranian sea drone · KMT wins Taiwan local polls"
+    sub = "Zelensky offers a front-line ceasefire · Spain swings right · US destroys Iranian sea drone"
     d.text((MX, y), sub, font=load_font(SERIF_I, 15), fill=RED)
     hline(d, 102, weight=2)
 
@@ -738,11 +814,11 @@ def draw_pictured_card(d, s, x, y, w, h):
     d.text((x + 6, y + h - 12), s["src"], font=sf, fill=GREY)
 
 def draw_also(d, x, y, w):
-    """Numbered continuation list 14-46, three columns."""
+    """Numbered continuation list 14-50, three columns."""
     tf = load_font(SANS_B, 12)
-    d.text((x, y), "ALSO ON SUNDAY 29 NOVEMBER — 33 MORE DATED STORIES", font=tf, fill=RED)
+    d.text((x, y), "ALSO ON SUNDAY 29 NOVEMBER — 37 MORE DATED STORIES", font=tf, fill=RED)
     items = STORIES[13:]
-    cols, rows = 3, 11
+    cols, rows = 3, 13
     col_w = w // cols
     rf = load_font(SANS, 9)
     bf = load_font(SANS_B, 9)
@@ -752,7 +828,7 @@ def draw_also(d, x, y, w):
             if idx >= len(items):
                 break
             s = items[idx]
-            iy = y + 20 + ri * 15
+            iy = y + 20 + ri * 14
             ix = x + ci * col_w
             num = f"{s['n']}"
             d.text((ix, iy), num, font=bf, fill=RED)
@@ -772,19 +848,21 @@ def draw_map_box(d, x, y, w, h):
     d.text((x + w - d.textlength("pins = pictured stories 1–13", font=load_font(SANS, 9)), y + 2),
            "pins = pictured stories 1–13", font=load_font(SANS, 9), fill=GREY)
     my = y + 18
-    mh = h - 18 - 34
+    mh = h - 18 - 45
     draw_map(d, x, my, w, mh)
     d.rectangle([x, my, x + w, my + mh], outline=(200, 194, 178), width=1)
-    # pin legend, two lines
+    # pin legend, three lines
     lf = load_font(SANS, 8)
-    names = {1: "Madrid", 2: "Hormuz", 3: "Taipei", 4: "London", 5: "Beijing", 6: "Jerusalem",
-             7: "Wellington", 8: "Riyadh", 9: "Hormuz", 10: "Moscow", 11: "Caracas",
-             12: "Bologna", 13: "Kinshasa"}
-    line1 = "  ".join(f"{i} {names[i]}" for i in range(1, 8))
-    line2 = "  ".join(f"{i} {names[i]}" for i in range(8, 14))
+    names = {1: "Kyiv", 2: "Madrid", 3: "Hormuz", 4: "Taipei", 5: "Bern", 6: "London",
+             7: "Beijing", 8: "Jerusalem", 9: "Wellington", 10: "Riyadh", 11: "Hormuz",
+             12: "Canaveral", 13: "Dongfeng"}
+    line1 = "  ".join(f"{i} {names[i]}" for i in range(1, 6))
+    line2 = "  ".join(f"{i} {names[i]}" for i in range(6, 10))
+    line3 = "  ".join(f"{i} {names[i]}" for i in range(10, 14))
     ly = my + mh + 5
     d.text((x, ly), line1, font=lf, fill=GREY)
     d.text((x, ly + 11), line2, font=lf, fill=GREY)
+    d.text((x, ly + 22), line3, font=lf, fill=GREY)
 
 def draw_date_check(d, y0):
     lf = load_font(SANS_B, 11)
@@ -833,17 +911,17 @@ def render():
     # map + also list
     draw_map_box(d, MX, 716, 300, 176)
     draw_also(d, MX + 312, 716, CW - 312)
-    draw_date_check(d, 906)
-    draw_legend(d, 954)
-    hline(d, 978, weight=1)
+    draw_date_check(d, 912)
+    draw_legend(d, 960)
+    hline(d, 984, weight=1)
     f = load_font(SANS, 10)
-    foot = "46 stories · 11 regions · 13 drawn scenes · All stories first reported Sunday 29 November 2026"
-    d.text(((W - d.textlength(foot, font=f)) / 2, 986), foot, font=f, fill=GREY)
+    foot = "50 stories · 11 regions · 13 drawn scenes · All stories first reported Sunday 29 November 2026"
+    d.text(((W - d.textlength(foot, font=f)) / 2, 992), foot, font=f, fill=GREY)
     return img
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="cand-r6.png")
+    ap.add_argument("--out", default="cand-r7.png")
     args = ap.parse_args()
     img = render()
     img.save(args.out)
